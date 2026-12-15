@@ -222,3 +222,11 @@ private func fixture(
 
     #expect(bubbles.first { $0.id == "tab-c:leaf-permission-no-input" }?.snippet == "Wants to run mcp__tracker__get_ticket")
 }
+
+@Test func agentWhoseTurnEndedWithAShellStillRunningGetsABubble() throws {
+    var model = BubbleModel()
+    _ = model.update(with: try fixture("ps-turn-working"))
+    let bubbles = model.update(with: try fixture("ps-turn-ended-shell-running"))
+
+    #expect(bubbles.contains { $0.id == "tab-a:leaf-finished" })
+}

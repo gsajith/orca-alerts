@@ -22,6 +22,29 @@ public enum OrcaSnapshot: Equatable, Sendable {
         public let toolName: String?
         /// Orca's one-line preview of the tool's main input, such as the command for Bash.
         public let toolInput: String?
+
+        private enum CodingKeys: String, CodingKey {
+            case paneKey, state, stateStartedAt, address, lastAssistantMessage, toolName, toolInput, mainAgent
+        }
+
+        private struct MainAgent: Decodable {
+            let state: String
+            let stateStartedAt: Int
+        }
+
+        /// Orca reports the top-level state as `working` while a shell the Agent started keeps running,
+        /// even after the Agent's turn has ended, so the main agent's state wins when Orca sends one.
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            let mainAgent = try container.decodeIfPresent(MainAgent.self, forKey: .mainAgent)
+            paneKey = try container.decode(String.self, forKey: .paneKey)
+            state = try mainAgent?.state ?? container.decode(String.self, forKey: .state)
+            stateStartedAt = try mainAgent?.stateStartedAt ?? container.decode(Int.self, forKey: .stateStartedAt)
+            address = try container.decode(String.self, forKey: .address)
+            lastAssistantMessage = try container.decodeIfPresent(String.self, forKey: .lastAssistantMessage)
+            toolName = try container.decodeIfPresent(String.self, forKey: .toolName)
+            toolInput = try container.decodeIfPresent(String.self, forKey: .toolInput)
+        }
     }
 
     /// Decodes the output of `orca worktree ps --json` and `orca terminal list --include-visual-layouts --json`.
