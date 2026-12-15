@@ -15,4 +15,4 @@ scripts/build-app.sh
 open ~/Applications/OrcaAlerts.app
 ```
 
-The script builds an unsigned `OrcaAlerts.app` and copies it to `~/Applications`, replacing any earlier copy. Pass another folder as the first argument to install there instead. On launch, the installed app registers itself to open at login. It appears under System Settings > General > Login Items, where you can turn it off. While it runs, a speech bubble icon sits in the menu bar. Quit the app from that icon's menu.
+The script builds an unsigned `OrcaAlerts.app` and copies it to `~/Applications`, replacing any earlier copy. Pass another folder as the first argument to install there instead. On launch, the installed app registers itself to open at login. It appears under System Settings > General > Login Items, where you can turn it off. While it runs, a speech bubble icon sits in the menu bar. Its menu picks the screen corner and display the Overlay snaps to, and quits the app. Bubbles stack away from the chosen corner, even after you drag the Overlay elsewhere.

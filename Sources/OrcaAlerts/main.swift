@@ -9,11 +9,11 @@ if Bundle.main.bundleURL.pathExtension == "app" {
     try? SMAppService.mainApp.register()
 }
 
-let menuBarItem = makeMenuBarItem()
-
 let store = BubbleStore()
-let panel = makeOverlayPanel(store: store)
+let placement = OverlayPlacement()
+let panel = makeOverlayPanel(store: store, placement: placement)
 panel.orderFrontRegardless()
+let menuBarItem = MenuBarItem(placement: placement, panel: panel)
 
 var model = BubbleModel()
 var isPolling = false

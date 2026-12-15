@@ -10,20 +10,18 @@ final class BubbleStore {
 
 struct OverlayView: View {
     let store: BubbleStore
+    let placement: OverlayPlacement
     let panel: NSPanel
 
+    /// The longest-Waiting Agent sits nearest the corner, so a stack growing up from a bottom corner is drawn reversed.
+    private var bubblesFromTop: [Bubble] {
+        placement.corner.isTop ? Array(store.bubbles) : store.bubbles.reversed()
+    }
+
     var body: some View {
-        VStack(alignment: .trailing, spacing: 8) {
-            if store.bubbles.overflowCount > 0 {
-                Text("+\(store.bubbles.overflowCount)")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(.regularMaterial, in: Capsule())
-                    .transition(.scale(scale: 0.5).combined(with: .opacity))
-            }
-            ForEach(store.bubbles.reversed()) { bubble in
+        VStack(alignment: placement.corner.isLeft ? .leading : .trailing, spacing: 8) {
+            if !placement.corner.isTop { overflowBubble }
+            ForEach(bubblesFromTop) { bubble in
                 HStack(spacing: 10) {
                     CharacterView()
                     VStack(alignment: .leading, spacing: 2) {
@@ -53,11 +51,25 @@ struct OverlayView: View {
                 .modifier(Bob())
                 .transition(.asymmetric(insertion: .scale(scale: 0.5).combined(with: .opacity), removal: .opacity.animation(.easeOut(duration: 0.4))))
             }
+            if placement.corner.isTop { overflowBubble }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.6), value: store.bubbles)
         .modifier(DragsPanel(panel: panel))
         .padding(16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: placement.corner.alignment)
+    }
+
+    @ViewBuilder
+    private var overflowBubble: some View {
+        if store.bubbles.overflowCount > 0 {
+            Text("+\(store.bubbles.overflowCount)")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(.regularMaterial, in: Capsule())
+                .transition(.scale(scale: 0.5).combined(with: .opacity))
+        }
     }
 }
 
@@ -99,7 +111,7 @@ struct Bob: ViewModifier {
 }
 
 @MainActor
-func makeOverlayPanel(store: BubbleStore) -> NSPanel {
+func makeOverlayPanel(store: BubbleStore, placement: OverlayPlacement) -> NSPanel {
     let size = NSSize(width: 320, height: 480)
     let panel = NSPanel(
         contentRect: NSRect(origin: .zero, size: size),
@@ -113,16 +125,15 @@ func makeOverlayPanel(store: BubbleStore) -> NSPanel {
     panel.backgroundColor = .clear
     panel.hasShadow = false
     panel.ignoresMouseEvents = true
-    let hostingView = NSHostingView(rootView: OverlayView(store: store, panel: panel))
+    let hostingView = NSHostingView(rootView: OverlayView(store: store, placement: placement, panel: panel))
     panel.contentView = hostingView
     takeMouseEventsOnlyOverBubbles(panel: panel, hostingView: hostingView, store: store)
 
     if let saved = SavedOverlayOrigin.value,
        NSScreen.screens.contains(where: { $0.visibleFrame.intersects(NSRect(origin: saved, size: size)) }) {
         panel.setFrameOrigin(saved)
-    } else if let menuBarScreen = NSScreen.screens.first {
-        let visible = menuBarScreen.visibleFrame
-        panel.setFrameOrigin(NSPoint(x: visible.maxX - size.width, y: visible.minY))
+    } else {
+        placement.snap(panel)
     }
     return panel
 }
