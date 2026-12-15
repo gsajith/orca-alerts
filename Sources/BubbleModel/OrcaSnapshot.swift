@@ -16,6 +16,10 @@ public enum OrcaSnapshot: Equatable, Sendable {
         public let paneKey: String
         public let state: String
         public let address: String
+        public let lastAssistantMessage: String?
+        public let toolName: String?
+        /// Orca's one-line preview of the tool's main input, such as the command for Bash.
+        public let toolInput: String?
     }
 
     /// Decodes the output of `orca worktree ps --json` and `orca terminal list --include-visual-layouts --json`.
