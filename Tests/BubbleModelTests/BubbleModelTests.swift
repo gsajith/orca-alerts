@@ -106,3 +106,27 @@ private func fixture(
 
     #expect(bubbles.contains { $0.id == "tab-a:leaf-question" && $0.worktreeName == "login-form" })
 }
+
+@Test func agentThatHasWaitedLongestIsNearestTheCorner() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-seven-waiting"))
+
+    #expect(bubbles.map(\.id).prefix(3) == ["tab-a:leaf-2", "tab-c:leaf-1", "tab-b:leaf-1"])
+}
+
+@Test func newWaitingAgentJoinsAtTheTopWithoutMovingTheOthers() throws {
+    var model = BubbleModel()
+    let before = model.update(with: try fixture("ps-before-new-waiting-agent"))
+    let after = model.update(with: try fixture("ps-after-new-waiting-agent"))
+
+    #expect(before.map(\.id) == ["tab-a:leaf-2", "tab-c:leaf-1", "tab-b:leaf-1"])
+    #expect(after.map(\.id) == ["tab-a:leaf-2", "tab-c:leaf-1", "tab-b:leaf-1", "tab-a:leaf-1"])
+}
+
+@Test func sevenWaitingAgentsShowFiveBubblesAndAPlusTwoBubble() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-seven-waiting"))
+
+    #expect(bubbles.map(\.id) == ["tab-a:leaf-2", "tab-c:leaf-1", "tab-b:leaf-1", "tab-c:leaf-2", "tab-a:leaf-1"])
+    #expect(bubbles.overflowCount == 2)
+}

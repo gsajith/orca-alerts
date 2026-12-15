@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "result": {
+    "worktrees": [
+      {
+        "worktreeId": "repo-1::/work/checkout-flow",
+        "displayName": "checkout-flow",
+        "isActive": false,
+        "agents": [
+          { "paneKey": "tab-a:leaf-1", "state": "waiting", "stateStartedAt": 1700000500000, "address": "term_a1" },
+          { "paneKey": "tab-a:leaf-2", "state": "blocked", "stateStartedAt": 1700000100000, "address": "term_a2" },
+          { "paneKey": "tab-a:leaf-3", "state": "waiting", "stateStartedAt": 1700000700000, "address": "term_a3" }
+        ]
+      },
+      {
+        "worktreeId": "repo-1::/work/search-api",
+        "displayName": "search-api",
+        "isActive": false,
+        "agents": [
+          { "paneKey": "tab-b:leaf-1", "state": "blocked", "stateStartedAt": 1700000300000, "address": "term_b1" },
+          { "paneKey": "tab-b:leaf-2", "state": "working", "stateStartedAt": 1700000050000, "address": "term_b2" },
+          { "paneKey": "tab-b:leaf-3", "state": "waiting", "stateStartedAt": 1700000600000, "address": "term_b3" }
+        ]
+      },
+      {
+        "worktreeId": "repo-1::/work/settings-page",
+        "displayName": "settings-page",
+        "isActive": false,
+        "agents": [
+          { "paneKey": "tab-c:leaf-1", "state": "waiting", "stateStartedAt": 1700000200000, "address": "term_c1" },
+          { "paneKey": "tab-c:leaf-2", "state": "waiting", "stateStartedAt": 1700000400000, "address": "term_c2" }
+        ]
+      }
+    ]
+  }
+}

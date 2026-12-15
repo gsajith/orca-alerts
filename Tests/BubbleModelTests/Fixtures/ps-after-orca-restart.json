@@ -10,11 +10,13 @@
           {
             "paneKey": "tab-a:leaf-question",
             "state": "waiting",
+            "stateStartedAt": 1700000010000,
             "address": "term_question-2"
           },
           {
             "paneKey": "tab-b:leaf-permission",
             "state": "blocked",
+            "stateStartedAt": 1700000020000,
             "address": "term_permission-2"
           }
         ]
@@ -27,6 +29,7 @@
           {
             "paneKey": "tab-c:leaf-working",
             "state": "working",
+            "stateStartedAt": 1700000030000,
             "address": "term_working-2"
           }
         ]

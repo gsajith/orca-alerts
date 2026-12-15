@@ -4,7 +4,7 @@ import SwiftUI
 
 @MainActor @Observable
 final class BubbleStore {
-    var bubbles: [Bubble] = []
+    var bubbles: BubbleStack = .empty
     var bubbleFrames: [Bubble.ID: CGRect] = [:]
 }
 
@@ -14,7 +14,16 @@ struct OverlayView: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 8) {
-            ForEach(store.bubbles) { bubble in
+            if store.bubbles.overflowCount > 0 {
+                Text("+\(store.bubbles.overflowCount)")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: Capsule())
+                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+            }
+            ForEach(store.bubbles.reversed()) { bubble in
                 HStack(spacing: 10) {
                     CharacterView()
                     Text(bubble.worktreeName)

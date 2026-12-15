@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "result": {
+    "worktrees": [
+      {
+        "worktreeId": "repo-1::/work/checkout-flow",
+        "displayName": "checkout-flow",
+        "isActive": false,
+        "agents": [
+          {
+            "paneKey": "tab-a:leaf-1",
+            "state": "waiting",
+            "stateStartedAt": 1700000500000,
+            "address": "term_a1"
+          },
+          {
+            "paneKey": "tab-a:leaf-2",
+            "state": "blocked",
+            "stateStartedAt": 1700000100000,
+            "address": "term_a2"
+          }
+        ]
+      },
+      {
+        "worktreeId": "repo-1::/work/search-api",
+        "displayName": "search-api",
+        "isActive": false,
+        "agents": [
+          {
+            "paneKey": "tab-b:leaf-1",
+            "state": "blocked",
+            "stateStartedAt": 1700000300000,
+            "address": "term_b1"
+          }
+        ]
+      },
+      {
+        "worktreeId": "repo-1::/work/settings-page",
+        "displayName": "settings-page",
+        "isActive": false,
+        "agents": [
+          {
+            "paneKey": "tab-c:leaf-1",
+            "state": "waiting",
+            "stateStartedAt": 1700000200000,
+            "address": "term_c1"
+          }
+        ]
+      }
+    ]
+  }
+}
