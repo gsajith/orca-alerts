@@ -6,7 +6,11 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "BubbleModel"),
-        .executableTarget(name: "OrcaAlerts", dependencies: ["BubbleModel"]),
+        .executableTarget(
+            name: "OrcaAlerts",
+            dependencies: ["BubbleModel"],
+            resources: [.process("Glass.metal")]
+        ),
         .testTarget(
             name: "BubbleModelTests",
             dependencies: ["BubbleModel"],
