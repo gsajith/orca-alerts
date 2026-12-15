@@ -4,7 +4,10 @@ import ServiceManagement
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-try? SMAppService.mainApp.register()
+// macOS also registers a bare executable as a login item, so only the installed bundle registers.
+if Bundle.main.bundleURL.pathExtension == "app" {
+    try? SMAppService.mainApp.register()
+}
 
 let store = BubbleStore()
 let panel = makeOverlayPanel(store: store)
