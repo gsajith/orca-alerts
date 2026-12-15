@@ -22,6 +22,14 @@ enum OrcaClient {
         }
     }
 
+    /// `orca terminal switch` selects the Agent's Worktree, tab and pane but does not raise Orca's window.
+    @MainActor
+    static func switchToAgent(terminalHandle: String) async {
+        _ = try? await runCLI(["terminal", "switch", "--terminal", terminalHandle])
+        guard let orcaURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
+        _ = try? await NSWorkspace.shared.openApplication(at: orcaURL, configuration: NSWorkspace.OpenConfiguration())
+    }
+
     private static func runCLI(_ arguments: [String]) async throws -> Data {
         try await Task.detached {
             let process = Process()

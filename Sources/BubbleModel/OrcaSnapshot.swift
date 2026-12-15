@@ -12,6 +12,7 @@ public enum OrcaSnapshot: Equatable, Sendable {
     public struct Agent: Decodable, Equatable, Sendable {
         public let paneKey: String
         public let state: String
+        public let address: String
     }
 
     /// Decodes the output of `orca worktree ps --json`.

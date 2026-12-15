@@ -11,14 +11,14 @@ private func fixture(_ name: String) throws -> OrcaSnapshot {
     var model = BubbleModel()
     let bubbles = model.update(with: try fixture("ps-mixed-states"))
 
-    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-question", worktreeName: "login-form")))
+    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-question", worktreeName: "login-form", terminalHandle: "term_question-1")))
 }
 
 @Test func agentAtAPermissionPromptGetsABubble() throws {
     var model = BubbleModel()
     let bubbles = model.update(with: try fixture("ps-mixed-states"))
 
-    #expect(bubbles.contains(Bubble(id: "tab-b:leaf-permission", worktreeName: "login-form")))
+    #expect(bubbles.contains(Bubble(id: "tab-b:leaf-permission", worktreeName: "login-form", terminalHandle: "term_permission-1")))
 }
 
 @Test func workingAgentGetsNoBubble() throws {
@@ -39,4 +39,12 @@ private func fixture(_ name: String) throws -> OrcaSnapshot {
     let bubbles = model.update(with: try fixture("ps-mixed-states"))
 
     #expect(bubbles.filter { $0.worktreeName == "login-form" }.count == 2)
+}
+
+@Test func bubbleCarriesTheAgentsTerminalHandleFromTheLatestSnapshot() throws {
+    var model = BubbleModel()
+    _ = model.update(with: try fixture("ps-mixed-states"))
+    let bubbles = model.update(with: try fixture("ps-after-orca-restart"))
+
+    #expect(bubbles.first { $0.id == "tab-a:leaf-question" }?.terminalHandle == "term_question-2")
 }
