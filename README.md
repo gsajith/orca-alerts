@@ -15,4 +15,4 @@ scripts/build-app.sh
 open ~/Applications/OrcaAlerts.app
 ```
 
-The script builds an unsigned `OrcaAlerts.app` and copies it to `~/Applications`, replacing any earlier copy. Pass another folder as the first argument to install there instead. On launch, the installed app registers itself to open at login. It appears under System Settings > General > Login Items, where you can turn it off. Quit it with `pkill -x OrcaAlerts`, since it has no Dock icon or menu.
+The script builds an unsigned `OrcaAlerts.app` and copies it to `~/Applications`, replacing any earlier copy. Pass another folder as the first argument to install there instead. On launch, the installed app registers itself to open at login. It appears under System Settings > General > Login Items, where you can turn it off. While it runs, a speech bubble icon sits in the menu bar. Quit the app from that icon's menu.

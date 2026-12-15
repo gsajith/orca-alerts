@@ -9,6 +9,8 @@ if Bundle.main.bundleURL.pathExtension == "app" {
     try? SMAppService.mainApp.register()
 }
 
+let menuBarItem = makeMenuBarItem()
+
 let store = BubbleStore()
 let panel = makeOverlayPanel(store: store)
 panel.orderFrontRegardless()
