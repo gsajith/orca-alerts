@@ -23,14 +23,14 @@ private func fixture(
     var model = BubbleModel()
     let bubbles = model.update(with: try fixture("ps-mixed-states"))
 
-    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-question", worktreeName: "login-form", terminalHandle: "term_question-1")))
+    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-question", worktreeName: "login-form", terminalHandle: "term_question-1", snippet: nil)))
 }
 
 @Test func agentAtAPermissionPromptGetsABubble() throws {
     var model = BubbleModel()
     let bubbles = model.update(with: try fixture("ps-mixed-states"))
 
-    #expect(bubbles.contains(Bubble(id: "tab-b:leaf-permission", worktreeName: "login-form", terminalHandle: "term_permission-1")))
+    #expect(bubbles.contains(Bubble(id: "tab-b:leaf-permission", worktreeName: "login-form", terminalHandle: "term_permission-1", snippet: nil)))
 }
 
 @Test func workingAgentGetsNoBubble() throws {
@@ -136,7 +136,7 @@ private func fixture(
     _ = model.update(with: try fixture("ps-turn-working"))
     let bubbles = model.update(with: try fixture("ps-turn-ended"))
 
-    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-finished", worktreeName: "login-form", terminalHandle: "term_leaf-finished")))
+    #expect(bubbles.contains { $0.id == "tab-a:leaf-finished" && $0.worktreeName == "login-form" && $0.terminalHandle == "term_leaf-finished" })
 }
 
 @Test func agentThatHadFinishedAtLaunchGetsNoBubble() throws {
@@ -188,7 +188,7 @@ private func fixture(
     _ = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-finished-viewed", isOrcaFrontmost: false))
     let bubbles = model.update(with: try fixture("ps-next-turn-ended"))
 
-    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-finished", worktreeName: "login-form", terminalHandle: "term_leaf-finished")))
+    #expect(bubbles.contains { $0.id == "tab-a:leaf-finished" && $0.worktreeName == "login-form" && $0.terminalHandle == "term_leaf-finished" })
 }
 
 @Test func agentAtAPermissionPromptViewedAndThenLeftKeepsItsBubble() throws {
@@ -196,5 +196,29 @@ private func fixture(
     _ = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-permission-viewed", isOrcaFrontmost: true))
     let bubbles = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-permission-viewed", isOrcaFrontmost: false))
 
-    #expect(bubbles.contains(Bubble(id: "tab-b:leaf-permission", worktreeName: "login-form", terminalHandle: "term_leaf-permission")))
+    #expect(bubbles.contains { $0.id == "tab-b:leaf-permission" && $0.worktreeName == "login-form" && $0.terminalHandle == "term_leaf-permission" })
+}
+
+@Test func agentAtAPermissionPromptShowsTheToolAndItsInputAsTheSnippet() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-snippets"))
+
+    #expect(bubbles.first { $0.id == "tab-a:leaf-permission" }?.snippet == "Wants to run Bash: npm test -- --watch=false")
+}
+
+@Test func agentWithoutAToolShowsItsWholeLastMessageAsTheSnippet() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-snippets"))
+
+    #expect(
+        bubbles.first { $0.id == "tab-b:leaf-question" }?.snippet
+            == "The form now validates the card number.\n\nShould it also check the expiry date before submitting, or leave that to the payment provider?"
+    )
+}
+
+@Test func agentAtAPermissionPromptForAToolWithoutInputShowsTheToolAlone() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-snippets"))
+
+    #expect(bubbles.first { $0.id == "tab-c:leaf-permission-no-input" }?.snippet == "Wants to run mcp__tracker__get_ticket")
 }

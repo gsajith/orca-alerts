@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "result": {
+    "worktrees": [
+      {
+        "worktreeId": "repo-1::/work/checkout",
+        "displayName": "checkout",
+        "isActive": false,
+        "agents": [
+          {
+            "paneKey": "tab-a:leaf-permission",
+            "state": "blocked",
+            "address": "term_permission-1",
+            "lastAssistantMessage": "I'll run the test suite next.",
+            "toolName": "Bash",
+            "toolInput": "npm test -- --watch=false",
+            "stateStartedAt": 1700000010000
+          },
+          {
+            "paneKey": "tab-b:leaf-question",
+            "state": "waiting",
+            "address": "term_question-1",
+            "lastAssistantMessage": "The form now validates the card number.\n\nShould it also check the expiry date before submitting, or leave that to the payment provider?",
+            "toolName": null,
+            "toolInput": null,
+            "stateStartedAt": 1700000020000
+          },
+          {
+            "paneKey": "tab-c:leaf-permission-no-input",
+            "state": "waiting",
+            "address": "term_permission-2",
+            "lastAssistantMessage": "Looking up the ticket.",
+            "toolName": "mcp__tracker__get_ticket",
+            "toolInput": null,
+            "stateStartedAt": 1700000030000
+          }
+        ]
+      }
+    ]
+  }
+}

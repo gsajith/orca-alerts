@@ -4,6 +4,8 @@ public struct Bubble: Equatable, Identifiable, Sendable {
     public let worktreeName: String
     /// The Agent's Orca terminal handle, which changes when Orca restarts.
     public let terminalHandle: String
+    /// The full text; the view cuts it to fit.
+    public let snippet: String?
 }
 
 /// The Bubbles to show, the longest-Waiting Agent first, and how many more Waiting Agents the "+N" Bubble stands for.
@@ -64,7 +66,12 @@ public struct BubbleModel: Sendable {
             }
             .sorted { $0.agent.stateStartedAt < $1.agent.stateStartedAt }
             .map { worktree, agent in
-                Bubble(id: agent.paneKey, worktreeName: worktree.displayName, terminalHandle: agent.address)
+                Bubble(
+                    id: agent.paneKey,
+                    worktreeName: worktree.displayName,
+                    terminalHandle: agent.address,
+                    snippet: Self.snippet(for: agent)
+                )
             }
         return BubbleStack(
             bubbles: Array(waiting.prefix(Self.maxBubbles)),
@@ -75,6 +82,13 @@ public struct BubbleModel: Sendable {
     private func isWaiting(_ agent: OrcaSnapshot.Agent) -> Bool {
         Self.alwaysWaitingStates.contains(agent.state)
             || (agent.state == Self.finishedState && !seenTurns.contains(FinishedTurn(agent)))
+    }
+
+    /// Orca keeps an Agent's last `toolName` after the tool has run, so only a Waiting state means the tool is at a permission prompt.
+    private static func snippet(for agent: OrcaSnapshot.Agent) -> String? {
+        guard alwaysWaitingStates.contains(agent.state), let toolName = agent.toolName else { return agent.lastAssistantMessage }
+        guard let toolInput = agent.toolInput else { return "Wants to run \(toolName)" }
+        return "Wants to run \(toolName): \(toolInput)"
     }
 
     private static func isViewed(

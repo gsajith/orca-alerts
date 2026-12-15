@@ -26,9 +26,19 @@ struct OverlayView: View {
             ForEach(store.bubbles.reversed()) { bubble in
                 HStack(spacing: 10) {
                     CharacterView()
-                    Text(bubble.worktreeName)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.primary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(bubble.worktreeName)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.primary)
+                        if let snippet = bubble.snippet {
+                            Text(snippet)
+                                .font(.system(size: 12))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(2)
+                                .truncationMode(.tail)
+                        }
+                    }
+                    .frame(maxWidth: 220, alignment: .leading)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
