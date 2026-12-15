@@ -3,29 +3,38 @@
   "result": {
     "worktrees": [
       {
+        "worktreeId": "repo-1::/work/login-form",
         "displayName": "login-form",
+        "isActive": false,
         "agents": [
           {
             "paneKey": "tab-a:leaf-question",
-            "state": "waiting"
+            "state": "waiting",
+            "address": "term_question-1"
           },
           {
             "paneKey": "tab-b:leaf-permission",
-            "state": "blocked"
+            "state": "blocked",
+            "address": "term_permission-1"
           }
         ]
       },
       {
+        "worktreeId": "repo-1::/work/search-api",
         "displayName": "search-api",
+        "isActive": false,
         "agents": [
           {
             "paneKey": "tab-c:leaf-working",
-            "state": "working"
+            "state": "working",
+            "address": "term_working-1"
           }
         ]
       },
       {
+        "worktreeId": "repo-1::/work/demo",
         "displayName": "demo",
+        "isActive": false,
         "agents": []
       }
     ]
