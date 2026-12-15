@@ -130,3 +130,71 @@ private func fixture(
     #expect(bubbles.map(\.id) == ["tab-a:leaf-2", "tab-c:leaf-1", "tab-b:leaf-1", "tab-c:leaf-2", "tab-a:leaf-1"])
     #expect(bubbles.overflowCount == 2)
 }
+
+@Test func agentThatFinishesItsTurnGetsABubble() throws {
+    var model = BubbleModel()
+    _ = model.update(with: try fixture("ps-turn-working"))
+    let bubbles = model.update(with: try fixture("ps-turn-ended"))
+
+    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-finished", worktreeName: "login-form", terminalHandle: "term_leaf-finished")))
+}
+
+@Test func agentThatHadFinishedAtLaunchGetsNoBubble() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-turn-ended"))
+
+    #expect(!bubbles.contains { $0.id == "tab-a:leaf-finished" })
+}
+
+@Test func agentsWaitingOnAQuestionOrPermissionPromptAtLaunchGetBubbles() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-turn-ended"))
+
+    #expect(bubbles.contains { $0.id == "tab-b:leaf-permission" })
+    #expect(bubbles.contains { $0.id == "tab-c:leaf-question" })
+}
+
+@Test func agentThatHadFinishedWhenOrcaAppearedAfterLaunchGetsNoBubble() throws {
+    var model = BubbleModel()
+    _ = model.update(with: .unavailable)
+    let bubbles = model.update(with: try fixture("ps-turn-ended"))
+
+    #expect(!bubbles.contains { $0.id == "tab-a:leaf-finished" })
+}
+
+@Test func agentThatFinishesAfterOrcaBrieflyBecameUnavailableGetsABubble() throws {
+    var model = BubbleModel()
+    _ = model.update(with: try fixture("ps-turn-working"))
+    _ = model.update(with: .unavailable)
+    let bubbles = model.update(with: try fixture("ps-turn-ended"))
+
+    #expect(bubbles.contains { $0.id == "tab-a:leaf-finished" })
+}
+
+@Test func finishedAgentViewedAndThenLeftGetsNoBubble() throws {
+    var model = BubbleModel()
+    _ = model.update(with: try fixture("ps-turn-working"))
+    _ = model.update(with: try fixture("ps-turn-ended"))
+    _ = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-finished-viewed", isOrcaFrontmost: true))
+    let bubbles = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-finished-viewed", isOrcaFrontmost: false))
+
+    #expect(!bubbles.contains { $0.id == "tab-a:leaf-finished" })
+}
+
+@Test func seenAgentGetsABubbleAgainWhenItsNextTurnEnds() throws {
+    var model = BubbleModel()
+    _ = model.update(with: try fixture("ps-turn-working"))
+    _ = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-finished-viewed", isOrcaFrontmost: true))
+    _ = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-finished-viewed", isOrcaFrontmost: false))
+    let bubbles = model.update(with: try fixture("ps-next-turn-ended"))
+
+    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-finished", worktreeName: "login-form", terminalHandle: "term_leaf-finished")))
+}
+
+@Test func agentAtAPermissionPromptViewedAndThenLeftKeepsItsBubble() throws {
+    var model = BubbleModel()
+    _ = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-permission-viewed", isOrcaFrontmost: true))
+    let bubbles = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-permission-viewed", isOrcaFrontmost: false))
+
+    #expect(bubbles.contains(Bubble(id: "tab-b:leaf-permission", worktreeName: "login-form", terminalHandle: "term_leaf-permission")))
+}

@@ -19,18 +19,44 @@ public struct BubbleStack: Equatable, Sendable, RandomAccessCollection {
 }
 
 public struct BubbleModel: Sendable {
-    /// Orca reports either state for a Waiting Agent, depending on the agent.
-    private static let waitingStates: Set<String> = ["waiting", "blocked"]
+    /// Orca reports either state for an Agent that asked a question or hit a permission prompt, depending on the agent.
+    private static let alwaysWaitingStates: Set<String> = ["waiting", "blocked"]
+    private static let finishedState = "done"
     private static let maxBubbles = 5
+
+    private struct FinishedTurn: Hashable, Sendable {
+        let paneKey: String
+        let stateStartedAt: Int
+
+        init(_ agent: OrcaSnapshot.Agent) {
+            paneKey = agent.paneKey
+            stateStartedAt = agent.stateStartedAt
+        }
+    }
+
+    private var seenTurns: Set<FinishedTurn> = []
+    private var hasHadAvailableSnapshot = false
 
     public init() {}
 
     public mutating func update(with snapshot: OrcaSnapshot) -> BubbleStack {
         guard case .available(let worktrees, let activePaneKeys, let isOrcaFrontmost) = snapshot else { return .empty }
+        let isLaunchSnapshot = !hasHadAvailableSnapshot
+        hasHadAvailableSnapshot = true
+        for worktree in worktrees {
+            for agent in worktree.agents where agent.state == Self.finishedState {
+                let isViewed = Self.isViewed(
+                    agent, in: worktree, activePaneKeys: activePaneKeys, isOrcaFrontmost: isOrcaFrontmost
+                )
+                if isLaunchSnapshot || isViewed {
+                    seenTurns.insert(FinishedTurn(agent))
+                }
+            }
+        }
         let waiting = worktrees
             .flatMap { worktree in
                 worktree.agents
-                    .filter { Self.waitingStates.contains($0.state) }
+                    .filter(isWaiting)
                     .filter { agent in
                         !Self.isViewed(agent, in: worktree, activePaneKeys: activePaneKeys, isOrcaFrontmost: isOrcaFrontmost)
                     }
@@ -44,6 +70,11 @@ public struct BubbleModel: Sendable {
             bubbles: Array(waiting.prefix(Self.maxBubbles)),
             overflowCount: max(0, waiting.count - Self.maxBubbles)
         )
+    }
+
+    private func isWaiting(_ agent: OrcaSnapshot.Agent) -> Bool {
+        Self.alwaysWaitingStates.contains(agent.state)
+            || (agent.state == Self.finishedState && !seenTurns.contains(FinishedTurn(agent)))
     }
 
     private static func isViewed(

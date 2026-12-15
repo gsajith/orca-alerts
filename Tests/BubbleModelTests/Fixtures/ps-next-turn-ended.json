@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "result": {
+    "worktrees": [
+      {
+        "worktreeId": "repo-1::/work/login-form",
+        "displayName": "login-form",
+        "isActive": true,
+        "agents": [
+          {
+            "paneKey": "tab-a:leaf-finished",
+            "state": "done",
+            "stateStartedAt": 5000,
+            "address": "term_leaf-finished"
+          },
+          {
+            "paneKey": "tab-b:leaf-permission",
+            "state": "blocked",
+            "stateStartedAt": 1000,
+            "address": "term_leaf-permission"
+          }
+        ]
+      },
+      {
+        "worktreeId": "repo-1::/work/search-api",
+        "displayName": "search-api",
+        "isActive": false,
+        "agents": [
+          {
+            "paneKey": "tab-c:leaf-question",
+            "state": "waiting",
+            "stateStartedAt": 1000,
+            "address": "term_leaf-question"
+          }
+        ]
+      }
+    ]
+  }
+}
