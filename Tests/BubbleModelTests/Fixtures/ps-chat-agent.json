@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "result": {
+    "worktrees": [
+      {
+        "worktreeId": "repo-1::/work/notes-app",
+        "displayName": "notes-app",
+        "isActive": true,
+        "agents": [
+          {
+            "paneKey": "structured-agent-session-chat-1:leaf-1",
+            "state": "waiting",
+            "stateStartedAt": 1000,
+            "address": "orca_session_id:chat-1"
+          }
+        ]
+      }
+    ]
+  }
+}

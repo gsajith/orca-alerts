@@ -1,9 +1,15 @@
+/// What clicking a Bubble opens in Orca. Orca can switch to a terminal Agent's pane, but only to a chat Agent's Worktree.
+public enum ClickTarget: Equatable, Sendable {
+    /// An Orca terminal handle, which changes when Orca restarts.
+    case terminal(String)
+    case worktree(String)
+}
+
 public struct Bubble: Equatable, Identifiable, Sendable {
     /// The Agent's Orca pane key, which stays the same across `/clear` and Orca session changes.
     public let id: String
     public let worktreeName: String
-    /// The Agent's Orca terminal handle, which changes when Orca restarts.
-    public let terminalHandle: String
+    public let clickTarget: ClickTarget
     /// The full text; the view cuts it to fit.
     public let snippet: String?
 }
@@ -69,7 +75,7 @@ public struct BubbleModel: Sendable {
                 Bubble(
                     id: agent.paneKey,
                     worktreeName: worktree.displayName,
-                    terminalHandle: agent.address,
+                    clickTarget: agent.terminalHandle.map(ClickTarget.terminal) ?? .worktree(worktree.worktreeId),
                     snippet: Self.snippet(for: agent)
                 )
             }
@@ -97,6 +103,9 @@ public struct BubbleModel: Sendable {
         activePaneKeys: [String: String],
         isOrcaFrontmost: Bool
     ) -> Bool {
-        isOrcaFrontmost && worktree.isActive && activePaneKeys[worktree.worktreeId] == agent.paneKey
+        guard isOrcaFrontmost, worktree.isActive else { return false }
+        // Orca's terminal layouts leave out chat tabs, so a chat Agent counts as viewed while its Worktree is shown.
+        guard agent.terminalHandle != nil else { return true }
+        return activePaneKeys[worktree.worktreeId] == agent.paneKey
     }
 }

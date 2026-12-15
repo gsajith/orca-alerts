@@ -46,7 +46,7 @@ struct OverlayView: View {
                 }
                 .onDisappear { store.bubbleFrames[bubble.id] = nil }
                 .onTapGesture {
-                    Task { await OrcaClient.switchToAgent(terminalHandle: bubble.terminalHandle) }
+                    Task { await OrcaClient.open(bubble.clickTarget) }
                 }
                 .modifier(Bob())
                 .transition(.asymmetric(insertion: .scale(scale: 0.5).combined(with: .opacity), removal: .opacity.animation(.easeOut(duration: 0.4))))

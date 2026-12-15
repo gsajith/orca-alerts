@@ -23,6 +23,9 @@ public enum OrcaSnapshot: Equatable, Sendable {
         /// Orca's one-line preview of the tool's main input, such as the command for Bash.
         public let toolInput: String?
 
+        /// Terminal Agents have a `term_` handle. A chat Agent's address is its Orca session id instead.
+        public var terminalHandle: String? { address.hasPrefix("term_") ? address : nil }
+
         private enum CodingKeys: String, CodingKey {
             case paneKey, state, stateStartedAt, address, lastAssistantMessage, toolName, toolInput, mainAgent
         }

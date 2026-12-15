@@ -23,14 +23,14 @@ private func fixture(
     var model = BubbleModel()
     let bubbles = model.update(with: try fixture("ps-mixed-states"))
 
-    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-question", worktreeName: "login-form", terminalHandle: "term_question-1", snippet: nil)))
+    #expect(bubbles.contains(Bubble(id: "tab-a:leaf-question", worktreeName: "login-form", clickTarget: .terminal("term_question-1"), snippet: nil)))
 }
 
 @Test func agentAtAPermissionPromptGetsABubble() throws {
     var model = BubbleModel()
     let bubbles = model.update(with: try fixture("ps-mixed-states"))
 
-    #expect(bubbles.contains(Bubble(id: "tab-b:leaf-permission", worktreeName: "login-form", terminalHandle: "term_permission-1", snippet: nil)))
+    #expect(bubbles.contains(Bubble(id: "tab-b:leaf-permission", worktreeName: "login-form", clickTarget: .terminal("term_permission-1"), snippet: nil)))
 }
 
 @Test func workingAgentGetsNoBubble() throws {
@@ -58,7 +58,7 @@ private func fixture(
     _ = model.update(with: try fixture("ps-mixed-states"))
     let bubbles = model.update(with: try fixture("ps-after-orca-restart"))
 
-    #expect(bubbles.first { $0.id == "tab-a:leaf-question" }?.terminalHandle == "term_question-2")
+    #expect(bubbles.first { $0.id == "tab-a:leaf-question" }?.clickTarget == .terminal("term_question-2"))
 }
 
 @Test func viewedAgentGetsNoBubble() throws {
@@ -136,7 +136,7 @@ private func fixture(
     _ = model.update(with: try fixture("ps-turn-working"))
     let bubbles = model.update(with: try fixture("ps-turn-ended"))
 
-    #expect(bubbles.contains { $0.id == "tab-a:leaf-finished" && $0.worktreeName == "login-form" && $0.terminalHandle == "term_leaf-finished" })
+    #expect(bubbles.contains { $0.id == "tab-a:leaf-finished" && $0.worktreeName == "login-form" && $0.clickTarget == .terminal("term_leaf-finished") })
 }
 
 @Test func agentThatHadFinishedAtLaunchGetsNoBubble() throws {
@@ -188,7 +188,7 @@ private func fixture(
     _ = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-finished-viewed", isOrcaFrontmost: false))
     let bubbles = model.update(with: try fixture("ps-next-turn-ended"))
 
-    #expect(bubbles.contains { $0.id == "tab-a:leaf-finished" && $0.worktreeName == "login-form" && $0.terminalHandle == "term_leaf-finished" })
+    #expect(bubbles.contains { $0.id == "tab-a:leaf-finished" && $0.worktreeName == "login-form" && $0.clickTarget == .terminal("term_leaf-finished") })
 }
 
 @Test func agentAtAPermissionPromptViewedAndThenLeftKeepsItsBubble() throws {
@@ -196,7 +196,7 @@ private func fixture(
     _ = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-permission-viewed", isOrcaFrontmost: true))
     let bubbles = model.update(with: try fixture("ps-turn-ended", terminalList: "terminal-list-permission-viewed", isOrcaFrontmost: false))
 
-    #expect(bubbles.contains { $0.id == "tab-b:leaf-permission" && $0.worktreeName == "login-form" && $0.terminalHandle == "term_leaf-permission" })
+    #expect(bubbles.contains { $0.id == "tab-b:leaf-permission" && $0.worktreeName == "login-form" && $0.clickTarget == .terminal("term_leaf-permission") })
 }
 
 @Test func agentAtAPermissionPromptShowsTheToolAndItsInputAsTheSnippet() throws {
@@ -229,4 +229,21 @@ private func fixture(
     let bubbles = model.update(with: try fixture("ps-turn-ended-shell-running"))
 
     #expect(bubbles.contains { $0.id == "tab-a:leaf-finished" })
+}
+
+@Test func chatAgentInTheShownWorktreeGetsNoBubble() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-chat-agent", isOrcaFrontmost: true))
+
+    #expect(!bubbles.contains { $0.id == "structured-agent-session-chat-1:leaf-1" })
+}
+
+@Test func chatAgentBubbleOpensItsWorktreeWhileOrcaIsNotFrontmost() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-chat-agent", isOrcaFrontmost: false))
+
+    #expect(
+        bubbles.first { $0.id == "structured-agent-session-chat-1:leaf-1" }?.clickTarget
+            == .worktree("repo-1::/work/notes-app")
+    )
 }
