@@ -1,0 +1,18 @@
+# orca-alerts
+
+A Mac app that shows a Bubble on screen for each Orca Agent that is Waiting for you. See `GLOSSARY.md` for the terms.
+
+## Run from source
+
+```sh
+swift run OrcaAlerts
+```
+
+## Install
+
+```sh
+scripts/build-app.sh
+open ~/Applications/OrcaAlerts.app
+```
+
+The script builds an unsigned `OrcaAlerts.app` and copies it to `~/Applications`, replacing any earlier copy. Pass another folder as the first argument to install there instead. On launch, the installed app registers itself to open at login. It appears under System Settings > General > Login Items, where you can turn it off. Quit it with `pkill -x OrcaAlerts`, since it has no Dock icon or menu.

@@ -1,8 +1,10 @@
 import AppKit
 import BubbleModel
+import ServiceManagement
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
+try? SMAppService.mainApp.register()
 
 let store = BubbleStore()
 let panel = makeOverlayPanel(store: store)
