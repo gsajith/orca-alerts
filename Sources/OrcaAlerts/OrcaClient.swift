@@ -1,0 +1,43 @@
+import AppKit
+import BubbleModel
+
+enum OrcaClient {
+    private static let bundleID = "com.stablyai.orca"
+    private static let cliURL = URL(fileURLWithPath: "/Applications/Orca.app/Contents/Resources/bin/orca")
+
+    private struct CLIFailure: Error {}
+
+    private static let cliTimeout: TimeInterval = 3
+
+    /// The CLI may start Orca when it isn't running, and polling must never start Orca.
+    @MainActor
+    static func fetchSnapshot() async -> OrcaSnapshot {
+        guard !NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).isEmpty else {
+            return .unavailable
+        }
+        do {
+            return try OrcaSnapshot(psJSON: try await runCLI(["worktree", "ps", "--json"]))
+        } catch {
+            return .unavailable
+        }
+    }
+
+    private static func runCLI(_ arguments: [String]) async throws -> Data {
+        try await Task.detached {
+            let process = Process()
+            process.executableURL = cliURL
+            process.arguments = arguments
+            let stdout = Pipe()
+            process.standardOutput = stdout
+            process.standardError = FileHandle.nullDevice
+            try process.run()
+            DispatchQueue.global().asyncAfter(deadline: .now() + cliTimeout) {
+                if process.isRunning { process.terminate() }
+            }
+            let data = stdout.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            guard process.terminationStatus == 0 else { throw CLIFailure() }
+            return data
+        }.value
+    }
+}

@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "result": {
+    "worktrees": [
+      {
+        "displayName": "login-form",
+        "agents": [
+          {
+            "paneKey": "tab-a:leaf-question",
+            "state": "waiting"
+          },
+          {
+            "paneKey": "tab-b:leaf-permission",
+            "state": "blocked"
+          }
+        ]
+      },
+      {
+        "displayName": "search-api",
+        "agents": [
+          {
+            "paneKey": "tab-c:leaf-working",
+            "state": "working"
+          }
+        ]
+      },
+      {
+        "displayName": "demo",
+        "agents": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+import AppKit
+import BubbleModel
+
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+
+let store = BubbleStore()
+let panel = makeOverlayPanel(store: store)
+panel.orderFrontRegardless()
+
+var model = BubbleModel()
+var isPolling = false
+
+Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+    MainActor.assumeIsolated {
+        guard !isPolling else { return }
+        isPolling = true
+        Task { @MainActor in
+            store.bubbles = model.update(with: await OrcaClient.fetchSnapshot())
+            isPolling = false
+        }
+    }
+}
+
+app.run()
