@@ -16,7 +16,13 @@ enum OrcaClient {
             return .unavailable
         }
         do {
-            return try OrcaSnapshot(psJSON: try await runCLI(["worktree", "ps", "--json"]))
+            async let psJSON = runCLI(["worktree", "ps", "--json"])
+            async let terminalListJSON = runCLI(["terminal", "list", "--include-visual-layouts", "--json"])
+            return try await OrcaSnapshot(
+                psJSON: psJSON,
+                terminalListJSON: terminalListJSON,
+                isOrcaFrontmost: NSWorkspace.shared.frontmostApplication?.bundleIdentifier == bundleID
+            )
         } catch {
             return .unavailable
         }

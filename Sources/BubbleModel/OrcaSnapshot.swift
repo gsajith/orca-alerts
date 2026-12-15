@@ -2,10 +2,13 @@ import Foundation
 
 public enum OrcaSnapshot: Equatable, Sendable {
     case unavailable
-    case available(worktrees: [Worktree])
+    /// `activePaneKeys` maps a Worktree's `worktreeId` to the pane key of the active pane in its active tab.
+    case available(worktrees: [Worktree], activePaneKeys: [String: String], isOrcaFrontmost: Bool)
 
     public struct Worktree: Decodable, Equatable, Sendable {
+        public let worktreeId: String
         public let displayName: String
+        public let isActive: Bool
         public let agents: [Agent]
     }
 
@@ -14,12 +17,51 @@ public enum OrcaSnapshot: Equatable, Sendable {
         public let state: String
     }
 
-    /// Decodes the output of `orca worktree ps --json`.
-    public init(psJSON: Data) throws {
-        struct Envelope: Decodable {
-            struct Result: Decodable { let worktrees: [Worktree] }
-            let result: Result
-        }
-        self = .available(worktrees: try JSONDecoder().decode(Envelope.self, from: psJSON).result.worktrees)
+    /// Decodes the output of `orca worktree ps --json` and `orca terminal list --include-visual-layouts --json`.
+    public init(psJSON: Data, terminalListJSON: Data, isOrcaFrontmost: Bool) throws {
+        let decoder = JSONDecoder()
+        let worktrees = try decoder.decode(PSEnvelope.self, from: psJSON).result.worktrees
+        let layouts = try decoder.decode(TerminalListEnvelope.self, from: terminalListJSON).result.visualLayouts ?? []
+        self = .available(
+            worktrees: worktrees,
+            activePaneKeys: Dictionary(
+                layouts.compactMap { layout in layout.root.activePaneKey.map { (layout.worktreeId, $0) } },
+                uniquingKeysWith: { first, _ in first }
+            ),
+            isOrcaFrontmost: isOrcaFrontmost
+        )
     }
+}
+
+private struct PSEnvelope: Decodable {
+    struct Result: Decodable { let worktrees: [OrcaSnapshot.Worktree] }
+    let result: Result
+}
+
+private struct TerminalListEnvelope: Decodable {
+    struct Result: Decodable {
+        /// Orca leaves this key out when there are no terminals.
+        let visualLayouts: [VisualLayout]?
+    }
+    let result: Result
+}
+
+private struct VisualLayout: Decodable {
+    /// A single tab group carries `activeTabId` and `tabs`. When the Worktree is split into several tab groups,
+    /// the root is a split with neither, and no pane counts as active.
+    struct Root: Decodable {
+        struct Tab: Decodable {
+            let tabId: String
+            let activeLeafId: String
+        }
+        let activeTabId: String?
+        let tabs: [Tab]?
+
+        var activePaneKey: String? {
+            guard let activeTab = tabs?.first(where: { $0.tabId == activeTabId }) else { return nil }
+            return "\(activeTab.tabId):\(activeTab.activeLeafId)"
+        }
+    }
+    let worktreeId: String
+    let root: Root
 }
