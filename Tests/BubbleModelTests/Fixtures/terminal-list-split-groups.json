@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "result": {
+    "visualLayouts": [
+      {
+        "worktreeId": "repo-1::/work/login-form",
+        "root": {
+          "type": "split",
+          "direction": "horizontal",
+          "first": {
+            "type": "group",
+            "activeTabId": "tab-a",
+            "tabs": [
+              {
+                "tabId": "tab-a",
+                "activeLeafId": "leaf-question"
+              }
+            ]
+          },
+          "second": {
+            "type": "group",
+            "activeTabId": "tab-b",
+            "tabs": [
+              {
+                "tabId": "tab-b",
+                "activeLeafId": "leaf-permission"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

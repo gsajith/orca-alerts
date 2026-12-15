@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "result": {
+    "visualLayouts": [
+      {
+        "worktreeId": "repo-1::/work/login-form",
+        "root": {
+          "type": "group",
+          "activeTabId": "tab-a",
+          "tabs": [
+            {
+              "tabId": "tab-a",
+              "activeLeafId": "leaf-question"
+            },
+            {
+              "tabId": "tab-b",
+              "activeLeafId": "leaf-permission"
+            }
+          ]
+        }
+      },
+      {
+        "worktreeId": "repo-1::/work/search-api",
+        "root": {
+          "type": "group",
+          "activeTabId": "tab-c",
+          "tabs": [
+            {
+              "tabId": "tab-c",
+              "activeLeafId": "leaf-question"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

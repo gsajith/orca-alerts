@@ -3,7 +3,9 @@
   "result": {
     "worktrees": [
       {
+        "worktreeId": "repo-1::/work/login-form",
         "displayName": "login-form",
+        "isActive": false,
         "agents": [
           {
             "paneKey": "tab-a:leaf-question",
@@ -18,7 +20,9 @@
         ]
       },
       {
+        "worktreeId": "repo-1::/work/search-api",
         "displayName": "search-api",
+        "isActive": false,
         "agents": [
           {
             "paneKey": "tab-c:leaf-working",
@@ -28,7 +32,9 @@
         ]
       },
       {
+        "worktreeId": "repo-1::/work/demo",
         "displayName": "demo",
+        "isActive": false,
         "agents": []
       }
     ]
