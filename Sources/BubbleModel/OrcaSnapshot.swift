@@ -15,6 +15,8 @@ public enum OrcaSnapshot: Equatable, Sendable {
     public struct Agent: Decodable, Equatable, Sendable {
         public let paneKey: String
         public let state: String
+        /// Epoch milliseconds when the Agent entered `state`.
+        public let stateStartedAt: Double
         public let address: String
     }
 

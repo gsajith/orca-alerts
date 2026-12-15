@@ -10,16 +10,19 @@
           {
             "paneKey": "tab-a:leaf-question",
             "state": "waiting",
+            "stateStartedAt": 1000,
             "address": "term_leaf-question"
           },
           {
             "paneKey": "tab-a:leaf-split",
             "state": "blocked",
+            "stateStartedAt": 1000,
             "address": "term_leaf-split"
           },
           {
             "paneKey": "tab-b:leaf-permission",
             "state": "blocked",
+            "stateStartedAt": 1000,
             "address": "term_leaf-permission"
           }
         ]
@@ -32,6 +35,7 @@
           {
             "paneKey": "tab-c:leaf-question",
             "state": "waiting",
+            "stateStartedAt": 1000,
             "address": "term_leaf-question"
           }
         ]
