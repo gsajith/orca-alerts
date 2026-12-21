@@ -21,6 +21,7 @@ final class Backdrop {
     @ObservationIgnored private var displayID: CGDirectDisplayID?
     @ObservationIgnored private var isWanted = false
     @ObservationIgnored private var isSyncing = false
+    @ObservationIgnored private var needsSync = false
     @ObservationIgnored private var hasAskedForAccess = false
     /// The glass rim shows what lies up to this far past a Bubble's edge, so the capture reaches past the Overlay.
     private static let margin: CGFloat = 64
@@ -60,13 +61,17 @@ final class Backdrop {
     }
 
     /// Starts or stops capture until it matches `isWanted` and the panel's display. Calls made while one runs
-    /// are picked up by its loop. A start that fails is not retried until the next call.
+    /// make it check again before it returns. A start that fails is not retried until the next call.
     private func sync() async {
-        guard !isSyncing else { return }
+        guard !isSyncing else {
+            needsSync = true
+            return
+        }
         isSyncing = true
         defer { isSyncing = false }
         var hasTriedStart = false
         while true {
+            needsSync = false
             let isOnPanelDisplay = panel?.screen?.displayID == displayID
             if let stream, !isWanted || !isOnPanelDisplay {
                 self.stream = nil
@@ -81,7 +86,7 @@ final class Backdrop {
                 if let stream, let panel, let screen = panel.screen {
                     try? await stream.updateConfiguration(configuration(panel: panel, screen: screen))
                 }
-                return
+                if !needsSync { return }
             }
         }
     }
