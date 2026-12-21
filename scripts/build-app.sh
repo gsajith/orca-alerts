@@ -34,6 +34,12 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
+# macOS ties Screen Recording permission to the signature. An ad-hoc signature changes with every
+# build, so a "OrcaAlerts Local" code signing certificate, if the keychain has one, keeps the grant.
+identity="OrcaAlerts Local"
+security find-identity -p codesigning | grep -q "\"$identity\"" || identity=-
+codesign --force --sign "$identity" --identifier com.gsajith.OrcaAlerts "$app"
+
 mkdir -p "$dest"
 rm -rf "$dest/OrcaAlerts.app"
 cp -R "$app" "$dest/OrcaAlerts.app"
