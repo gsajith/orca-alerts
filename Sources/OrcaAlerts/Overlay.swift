@@ -141,6 +141,10 @@ func makeOverlayPanel(store: BubbleStore, placement: OverlayPlacement) -> NSPane
     } else {
         placement.snap(panel)
     }
+    // A dragged position belongs to the old display arrangement, so the Overlay goes back to its corner.
+    NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
+        MainActor.assumeIsolated { placement.snap(panel) }
+    }
     return panel
 }
 
