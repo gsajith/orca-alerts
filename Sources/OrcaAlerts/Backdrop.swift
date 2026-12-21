@@ -25,16 +25,30 @@ final class Backdrop {
     /// The glass rim shows what lies up to this far past a Bubble's edge, so the capture reaches past the Overlay.
     private static let margin: CGFloat = 64
     @ObservationIgnored private var captureOrigin: CGPoint = .zero
-    @ObservationIgnored private lazy var receiver = FrameReceiver { [weak self] image, scale in
-        Task { @MainActor in
-            guard let self else { return }
-            self.frame = Frame(image: image, scale: scale, origin: self.captureOrigin)
+    @ObservationIgnored private lazy var receiver = FrameReceiver(
+        onFrame: { [weak self] stream, image, scale in
+            Task { @MainActor in
+                // Frames already in flight when capture stops arrive after it.
+                guard let self, self.stream.map(ObjectIdentifier.init) == stream else { return }
+                self.frame = Frame(image: image, scale: scale, origin: self.captureOrigin)
+            }
+        },
+        onStop: { [weak self] stream in
+            Task { @MainActor in
+                guard let self, self.stream.map(ObjectIdentifier.init) == stream else { return }
+                self.stream = nil
+                self.frame = nil
+                await self.sync()
+            }
         }
-    }
+    )
 
     func follow(_ panel: NSPanel) {
         self.panel = panel
         NotificationCenter.default.addObserver(forName: NSWindow.didMoveNotification, object: panel, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.panelMoved() }
+        }
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.panelMoved() }
         }
     }
@@ -45,16 +59,30 @@ final class Backdrop {
         Task { await sync() }
     }
 
+    /// Starts or stops capture until it matches `isWanted` and the panel's display. Calls made while one runs
+    /// are picked up by its loop. A start that fails is not retried until the next call.
     private func sync() async {
         guard !isSyncing else { return }
         isSyncing = true
         defer { isSyncing = false }
-        if isWanted, stream == nil {
-            await start()
-        } else if !isWanted, let stream {
-            self.stream = nil
-            frame = nil
-            try? await stream.stopCapture()
+        var hasTriedStart = false
+        while true {
+            let isOnPanelDisplay = panel?.screen?.displayID == displayID
+            if let stream, !isWanted || !isOnPanelDisplay {
+                self.stream = nil
+                frame = nil
+                try? await stream.stopCapture()
+                hasTriedStart = false
+            } else if isWanted, stream == nil, !hasTriedStart {
+                hasTriedStart = true
+                await start()
+            } else {
+                // The panel may have moved while the stream started.
+                if let stream, let panel, let screen = panel.screen {
+                    try? await stream.updateConfiguration(configuration(panel: panel, screen: screen))
+                }
+                return
+            }
         }
     }
 
@@ -72,8 +100,7 @@ final class Backdrop {
         else { return }
         let ownApp = content.applications.filter { $0.processID == ProcessInfo.processInfo.processIdentifier }
         let filter = SCContentFilter(display: display, excludingApplications: ownApp, exceptingWindows: [])
-        let stream = SCStream(filter: filter, configuration: configuration(panel: panel, screen: screen), delegate: nil)
-        receiver.scale = screen.backingScaleFactor
+        let stream = SCStream(filter: filter, configuration: configuration(panel: panel, screen: screen), delegate: receiver)
         do {
             try stream.addStreamOutput(receiver, type: .screen, sampleHandlerQueue: .global(qos: .userInteractive))
             try await stream.startCapture()
@@ -85,15 +112,14 @@ final class Backdrop {
     }
 
     private func panelMoved() {
-        guard let stream, let panel, let screen = panel.screen else { return }
+        guard let stream, let panel, let screen = panel.screen, !isSyncing else {
+            Task { await sync() }
+            return
+        }
         if screen.displayID == displayID {
             stream.updateConfiguration(configuration(panel: panel, screen: screen))
         } else {
-            Task {
-                self.stream = nil
-                try? await stream.stopCapture()
-                await sync()
-            }
+            Task { await sync() }
         }
     }
 
@@ -109,6 +135,7 @@ final class Backdrop {
         let captured = panelRect.insetBy(dx: -Self.margin, dy: -Self.margin)
             .intersection(CGRect(origin: .zero, size: screen.frame.size))
         captureOrigin = CGPoint(x: captured.minX - panelRect.minX, y: captured.minY - panelRect.minY)
+        receiver.scale = screen.backingScaleFactor
         configuration.sourceRect = captured
         configuration.width = Int(captured.width * screen.backingScaleFactor)
         configuration.height = Int(captured.height * screen.backingScaleFactor)
@@ -119,19 +146,25 @@ final class Backdrop {
     }
 }
 
-private final class FrameReceiver: NSObject, SCStreamOutput, @unchecked Sendable {
-    private let onFrame: @Sendable (CGImage, CGFloat) -> Void
+private final class FrameReceiver: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
+    private let onFrame: @Sendable (ObjectIdentifier, CGImage, CGFloat) -> Void
+    private let onStop: @Sendable (ObjectIdentifier) -> Void
     private let context = CIContext()
     var scale: CGFloat = 2
 
-    init(onFrame: @escaping @Sendable (CGImage, CGFloat) -> Void) {
+    init(onFrame: @escaping @Sendable (ObjectIdentifier, CGImage, CGFloat) -> Void, onStop: @escaping @Sendable (ObjectIdentifier) -> Void) {
         self.onFrame = onFrame
+        self.onStop = onStop
+    }
+
+    func stream(_ stream: SCStream, didStopWithError error: any Error) {
+        onStop(ObjectIdentifier(stream))
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, let pixels = sampleBuffer.imageBuffer else { return }
         let picture = CIImage(cvPixelBuffer: pixels)
         guard let image = context.createCGImage(picture, from: picture.extent) else { return }
-        onFrame(image, scale)
+        onFrame(ObjectIdentifier(stream), image, scale)
     }
 }
