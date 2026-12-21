@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Liquid glass behind a Bubble, after github.com/bilalgursen/liquid-glass's card:
-/// the screen behind it bends at the rim, frosts and takes a tint (Glass.metal).
+/// Liquid glass behind a Bubble, after vetrino.edoardolunardi.dev: the screen behind it shows through
+/// magnified, and the bevelled rim refracts what lies just past the edge (Glass.metal).
 struct LiquidGlass: ViewModifier {
     let backdrop: Backdrop
     let cornerRadius: CGFloat
@@ -14,7 +14,11 @@ struct LiquidGlass: ViewModifier {
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: cornerRadius) }
     private var isDark: Bool { colorScheme == .dark }
-    private var tint: (white: Double, cover: Double) { isDark ? (40.0 / 255, 0.62) : (1, 0.85) }
+    private var lift: Double { isDark ? 0.05 : 0.1 }
+    private static let bevel: CGFloat = 0.4
+    private static let minimumBevel: CGFloat = 20
+    private static let refraction: CGFloat = 2
+    private static let dispersion: CGFloat = 0.5
 
     func body(content: Content) -> some View {
         content
@@ -25,34 +29,38 @@ struct LiquidGlass: ViewModifier {
                 .shadow(color: .black.opacity(0.08), radius: 9, y: 8)
                 .shadow(color: .black.opacity(0.08), radius: 14, y: 13)
             }
-            .overlay {
-                if isDark {
-                    shape.strokeBorder(.white.opacity(0.45), lineWidth: 0.95)
-                    shape.strokeBorder(.black.opacity(0.17), lineWidth: 0.1)
-                }
-            }
+    }
+
+    private func maxBend(_ size: CGSize) -> CGSize {
+        let halfHeight = min(size.width, size.height) / 2
+        let bevelWidth = min(max(Self.bevel * halfHeight, Self.minimumBevel), halfHeight)
+        let bend = Self.refraction * bevelWidth * (1 + Self.dispersion)
+        return CGSize(width: bend, height: bend)
     }
 
     @ViewBuilder
     private func glass(frame: CGRect) -> some View {
         if let backdropFrame = backdrop.frame {
             Image(decorative: backdropFrame.image, scale: backdropFrame.scale)
-                .offset(x: -frame.minX, y: -frame.minY)
+                .offset(x: backdropFrame.origin.x - frame.minX, y: backdropFrame.origin.y - frame.minY)
                 .frame(width: frame.width, height: frame.height, alignment: .topLeading)
                 .layerEffect(
                     Self.shaders.liquidGlass(
                         .float2(frame.size),
                         .float(cornerRadius),
-                        .float2(backdrop.screenSize.width * 0.065, backdrop.screenSize.height * 0.065),
-                        .float(3),
-                        .float(1.5),
-                        .float4(tint.white, tint.white, tint.white, tint.cover)
+                        .float4(backdropFrame.origin.x - frame.minX, backdropFrame.origin.y - frame.minY, backdropFrame.size.width, backdropFrame.size.height),
+                        .float(Self.bevel),
+                        .float(Self.minimumBevel),
+                        .float(Self.refraction),
+                        .float(1.2),
+                        .float(Self.dispersion),
+                        .float4(1, 1, 1, lift)
                     ),
-                    maxSampleOffset: .zero
+                    maxSampleOffset: maxBend(frame.size)
                 )
         } else {
             shape
-                .fill(Color(white: tint.white, opacity: tint.cover))
+                .fill(Color(white: isDark ? 0.16 : 1, opacity: 0.6))
                 .background(.ultraThinMaterial, in: shape)
         }
     }

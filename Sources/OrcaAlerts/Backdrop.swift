@@ -8,10 +8,13 @@ final class Backdrop {
     struct Frame {
         let image: CGImage
         let scale: CGFloat
+        /// Where the image's top left corner sits, measured from the Overlay's top left corner.
+        let origin: CGPoint
+
+        var size: CGSize { CGSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale) }
     }
 
     private(set) var frame: Frame?
-    private(set) var screenSize: CGSize = .zero
 
     @ObservationIgnored private weak var panel: NSPanel?
     @ObservationIgnored private var stream: SCStream?
@@ -19,8 +22,14 @@ final class Backdrop {
     @ObservationIgnored private var isWanted = false
     @ObservationIgnored private var isSyncing = false
     @ObservationIgnored private var hasAskedForAccess = false
+    /// The glass rim shows what lies up to this far past a Bubble's edge, so the capture reaches past the Overlay.
+    private static let margin: CGFloat = 64
+    @ObservationIgnored private var captureOrigin: CGPoint = .zero
     @ObservationIgnored private lazy var receiver = FrameReceiver { [weak self] image, scale in
-        Task { @MainActor in self?.frame = Frame(image: image, scale: scale) }
+        Task { @MainActor in
+            guard let self else { return }
+            self.frame = Frame(image: image, scale: scale, origin: self.captureOrigin)
+        }
     }
 
     func follow(_ panel: NSPanel) {
@@ -73,7 +82,6 @@ final class Backdrop {
         }
         self.stream = stream
         displayID = id
-        screenSize = screen.frame.size
     }
 
     private func panelMoved() {
@@ -91,16 +99,19 @@ final class Backdrop {
 
     private func configuration(panel: NSPanel, screen: NSScreen) -> SCStreamConfiguration {
         let configuration = SCStreamConfiguration()
-        let frame = panel.frame
         // ScreenCaptureKit measures from the display's top left corner, AppKit from the bottom left.
-        configuration.sourceRect = CGRect(
-            x: frame.minX - screen.frame.minX,
-            y: screen.frame.maxY - frame.maxY,
-            width: frame.width,
-            height: frame.height
+        let panelRect = CGRect(
+            x: panel.frame.minX - screen.frame.minX,
+            y: screen.frame.maxY - panel.frame.maxY,
+            width: panel.frame.width,
+            height: panel.frame.height
         )
-        configuration.width = Int(frame.width * screen.backingScaleFactor)
-        configuration.height = Int(frame.height * screen.backingScaleFactor)
+        let captured = panelRect.insetBy(dx: -Self.margin, dy: -Self.margin)
+            .intersection(CGRect(origin: .zero, size: screen.frame.size))
+        captureOrigin = CGPoint(x: captured.minX - panelRect.minX, y: captured.minY - panelRect.minY)
+        configuration.sourceRect = captured
+        configuration.width = Int(captured.width * screen.backingScaleFactor)
+        configuration.height = Int(captured.height * screen.backingScaleFactor)
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: 30)
         configuration.pixelFormat = kCVPixelFormatType_32BGRA
         configuration.showsCursor = false
