@@ -141,9 +141,16 @@ func makeOverlayPanel(store: BubbleStore, placement: OverlayPlacement) -> NSPane
     } else {
         placement.snap(panel)
     }
-    // A dragged position belongs to the old display arrangement, so the Overlay goes back to its corner.
+    // A dragged position belongs to the old set of displays, so the Overlay goes back to its corner when
+    // a display is added or removed. Other screen changes, like scaling or waking, keep the position.
+    var displays = Set(NSScreen.screens.compactMap(\.displayID))
     NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
-        MainActor.assumeIsolated { placement.snap(panel) }
+        MainActor.assumeIsolated {
+            let current = Set(NSScreen.screens.compactMap(\.displayID))
+            guard current != displays else { return }
+            displays = current
+            placement.snap(panel)
+        }
     }
     return panel
 }
