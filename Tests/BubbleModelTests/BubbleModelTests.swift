@@ -247,3 +247,31 @@ private func fixture(
             == .worktree("repo-1::/work/notes-app")
     )
 }
+
+@Test func closedAgentWithoutAnAddressDoesNotHideOtherBubbles() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-agent-without-address"))
+
+    #expect(bubbles.map(\.id) == ["tab-a:leaf-question"])
+}
+
+@Test func onlyOpenAgentsInUnreadWorktreesGetBubblesForTurnsFinishedBeforeLaunch() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-unread-at-launch"))
+
+    #expect(bubbles.map(\.id) == ["tab-a:leaf-unread"])
+}
+
+@Test func mainWorktreeBubbleIsNamedAfterItsRepo() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-labels"))
+
+    #expect(bubbles.map(\.worktreeName) == ["notes-app", "login-form"])
+}
+
+@Test func snippetFallsBackToTheConversationNameWithoutALastMessage() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-labels"))
+
+    #expect(bubbles.map(\.snippet) == ["Set up the linter", "The form is ready."])
+}
