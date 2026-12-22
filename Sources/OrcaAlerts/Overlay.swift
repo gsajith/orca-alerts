@@ -12,7 +12,6 @@ struct OverlayView: View {
     let store: BubbleStore
     let placement: OverlayPlacement
     let panel: NSPanel
-    let backdrop: Backdrop
 
     /// The longest-Waiting Agent sits nearest the corner, so a stack growing up from a bottom corner is drawn reversed.
     private var bubblesFromTop: [Bubble] {
@@ -32,7 +31,7 @@ struct OverlayView: View {
                         if let snippet = bubble.snippet {
                             Text(snippet)
                                 .font(.system(size: 12))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.primary.opacity(0.85))
                                 .lineLimit(2)
                                 .truncationMode(.tail)
                         }
@@ -41,7 +40,7 @@ struct OverlayView: View {
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .liquidGlass(backdrop, cornerRadius: 28)
+                .liquidGlass(cornerRadius: 28)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                     store.bubbleFrames[bubble.id] = frame
                 }
@@ -55,9 +54,6 @@ struct OverlayView: View {
             if placement.corner.isTop { overflowBubble }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.6), value: store.bubbles)
-        .onChange(of: store.bubbles.isEmpty, initial: true) { _, isEmpty in
-            backdrop.setCapturing(!isEmpty)
-        }
         .modifier(DragsPanel(panel: panel))
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: placement.corner.alignment)
@@ -71,7 +67,7 @@ struct OverlayView: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .liquidGlass(backdrop, cornerRadius: .infinity)
+                .liquidGlass(cornerRadius: 16)
                 .transition(.scale(scale: 0.5).combined(with: .opacity))
         }
     }
@@ -129,9 +125,7 @@ func makeOverlayPanel(store: BubbleStore, placement: OverlayPlacement) -> NSPane
     panel.backgroundColor = .clear
     panel.hasShadow = false
     panel.ignoresMouseEvents = true
-    let backdrop = Backdrop()
-    backdrop.follow(panel)
-    let hostingView = NSHostingView(rootView: OverlayView(store: store, placement: placement, panel: panel, backdrop: backdrop))
+    let hostingView = NSHostingView(rootView: OverlayView(store: store, placement: placement, panel: panel))
     panel.contentView = hostingView
     takeMouseEventsOnlyOverBubbles(panel: panel, hostingView: hostingView, store: store)
 
