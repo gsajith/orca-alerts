@@ -35,10 +35,16 @@ The Bubbles' glass bends the screen behind them, which needs Screen Recording pe
 
 ### Keep the permission across rebuilds
 
-macOS ties the permission to the app's signature. By default the script signs ad hoc, which changes the signature on every build, so you have to grant the permission again. If OrcaAlerts is on in the list but the glass is still missing, remove it from the list and add the app again.
+macOS ties the permission to the app's signature. By default the script signs ad hoc, which changes the signature on every build, so you have to grant the permission again.
 
 To grant it only once, create a certificate before you build:
 
 1. In Keychain Access, choose Keychain Access > Certificate Assistant > Create a Certificate.
 2. Name it `OrcaAlerts Local`, with identity type Self-Signed Root and certificate type Code Signing.
 3. Run `scripts/build-app.sh` again. It uses the certificate when your keychain has one with that name.
+
+If the app asks for permission on every launch even though it is on in the list, macOS is still holding the signature of an earlier build. Turning the switch off and on doesn't replace it. Clear the entry, reopen the app and grant the permission again:
+
+```sh
+tccutil reset ScreenCapture com.gsajith.OrcaAlerts
+```
