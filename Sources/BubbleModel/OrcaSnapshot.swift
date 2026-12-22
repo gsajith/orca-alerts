@@ -8,8 +8,15 @@ public enum OrcaSnapshot: Equatable, Sendable {
     public struct Worktree: Decodable, Equatable, Sendable {
         public let worktreeId: String
         public let displayName: String
+        public let repo: String?
+        public let isMainWorktree: Bool?
         public let isActive: Bool
+        /// Covers the whole Worktree, not one Agent.
+        public let unread: Bool?
         public let agents: [Agent]
+
+        /// A repo's main Worktree is usually called "main", which says nothing about which repo it is.
+        public var name: String { isMainWorktree == true ? repo ?? displayName : displayName }
     }
 
     public struct Agent: Decodable, Equatable, Sendable {
@@ -20,6 +27,7 @@ public enum OrcaSnapshot: Equatable, Sendable {
         /// Orca leaves this out for an Agent whose session has closed.
         public let address: String?
         public let lastAssistantMessage: String?
+        public let conversationName: String?
         public let toolName: String?
         /// Orca's one-line preview of the tool's main input, such as the command for Bash.
         public let toolInput: String?
@@ -28,7 +36,7 @@ public enum OrcaSnapshot: Equatable, Sendable {
         public var terminalHandle: String? { address.flatMap { $0.hasPrefix("term_") ? $0 : nil } }
 
         private enum CodingKeys: String, CodingKey {
-            case paneKey, state, stateStartedAt, address, lastAssistantMessage, toolName, toolInput, mainAgent
+            case paneKey, state, stateStartedAt, address, lastAssistantMessage, conversationName, toolName, toolInput, mainAgent
         }
 
         private struct MainAgent: Decodable {
@@ -46,6 +54,7 @@ public enum OrcaSnapshot: Equatable, Sendable {
             stateStartedAt = try mainAgent?.stateStartedAt ?? container.decode(Int.self, forKey: .stateStartedAt)
             address = try container.decodeIfPresent(String.self, forKey: .address)
             lastAssistantMessage = try container.decodeIfPresent(String.self, forKey: .lastAssistantMessage)
+            conversationName = try container.decodeIfPresent(String.self, forKey: .conversationName)
             toolName = try container.decodeIfPresent(String.self, forKey: .toolName)
             toolInput = try container.decodeIfPresent(String.self, forKey: .toolInput)
         }
