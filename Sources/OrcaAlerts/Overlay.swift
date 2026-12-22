@@ -31,7 +31,7 @@ struct OverlayView: View {
                         if let snippet = bubble.snippet {
                             Text(snippet)
                                 .font(.system(size: 12))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.primary.opacity(0.85))
                                 .lineLimit(2)
                                 .truncationMode(.tail)
                         }
