@@ -17,14 +17,15 @@ public enum OrcaSnapshot: Equatable, Sendable {
         public let state: String
         /// Epoch milliseconds.
         public let stateStartedAt: Int
-        public let address: String
+        /// Orca leaves this out for an Agent whose session has closed.
+        public let address: String?
         public let lastAssistantMessage: String?
         public let toolName: String?
         /// Orca's one-line preview of the tool's main input, such as the command for Bash.
         public let toolInput: String?
 
         /// Terminal Agents have a `term_` handle. A chat Agent's address is its Orca session id instead.
-        public var terminalHandle: String? { address.hasPrefix("term_") ? address : nil }
+        public var terminalHandle: String? { address.flatMap { $0.hasPrefix("term_") ? $0 : nil } }
 
         private enum CodingKeys: String, CodingKey {
             case paneKey, state, stateStartedAt, address, lastAssistantMessage, toolName, toolInput, mainAgent
@@ -43,7 +44,7 @@ public enum OrcaSnapshot: Equatable, Sendable {
             paneKey = try container.decode(String.self, forKey: .paneKey)
             state = try mainAgent?.state ?? container.decode(String.self, forKey: .state)
             stateStartedAt = try mainAgent?.stateStartedAt ?? container.decode(Int.self, forKey: .stateStartedAt)
-            address = try container.decode(String.self, forKey: .address)
+            address = try container.decodeIfPresent(String.self, forKey: .address)
             lastAssistantMessage = try container.decodeIfPresent(String.self, forKey: .lastAssistantMessage)
             toolName = try container.decodeIfPresent(String.self, forKey: .toolName)
             toolInput = try container.decodeIfPresent(String.self, forKey: .toolInput)

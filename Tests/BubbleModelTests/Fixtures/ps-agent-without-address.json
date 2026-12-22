@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "result": {
+    "worktrees": [
+      {
+        "worktreeId": "repo-1::/work/old-app",
+        "displayName": "old-app",
+        "isActive": false,
+        "agents": [
+          {
+            "paneKey": "tab-closed:leaf-1",
+            "state": "done",
+            "stateStartedAt": 1000
+          }
+        ]
+      },
+      {
+        "worktreeId": "repo-1::/work/login-form",
+        "displayName": "login-form",
+        "isActive": false,
+        "agents": [
+          {
+            "paneKey": "tab-a:leaf-question",
+            "state": "waiting",
+            "stateStartedAt": 2000,
+            "address": "term_question-1"
+          }
+        ]
+      }
+    ]
+  }
+}

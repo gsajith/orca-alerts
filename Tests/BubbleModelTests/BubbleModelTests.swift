@@ -247,3 +247,10 @@ private func fixture(
             == .worktree("repo-1::/work/notes-app")
     )
 }
+
+@Test func closedAgentWithoutAnAddressDoesNotHideOtherBubbles() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-agent-without-address"))
+
+    #expect(bubbles.map(\.id) == ["tab-a:leaf-question"])
+}
