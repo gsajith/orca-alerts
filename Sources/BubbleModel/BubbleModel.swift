@@ -76,7 +76,7 @@ public struct BubbleModel: Sendable {
             .map { worktree, agent in
                 Bubble(
                     id: agent.paneKey,
-                    worktreeName: worktree.displayName,
+                    worktreeName: worktree.name,
                     clickTarget: agent.terminalHandle.map(ClickTarget.terminal) ?? .worktree(worktree.worktreeId),
                     snippet: Self.snippet(for: agent)
                 )
@@ -92,9 +92,12 @@ public struct BubbleModel: Sendable {
             || (agent.state == Self.finishedState && !seenTurns.contains(FinishedTurn(agent)))
     }
 
+    /// Orca has no last message for an Agent resumed after a restart, so its conversation name stands in.
     /// Orca keeps an Agent's last `toolName` after the tool has run, so only a Waiting state means the tool is at a permission prompt.
     private static func snippet(for agent: OrcaSnapshot.Agent) -> String? {
-        guard alwaysWaitingStates.contains(agent.state), let toolName = agent.toolName else { return agent.lastAssistantMessage }
+        guard alwaysWaitingStates.contains(agent.state), let toolName = agent.toolName else {
+            return agent.lastAssistantMessage ?? agent.conversationName
+        }
         guard let toolInput = agent.toolInput else { return "Wants to run \(toolName)" }
         return "Wants to run \(toolName): \(toolInput)"
     }

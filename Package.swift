@@ -8,8 +8,7 @@ let package = Package(
         .target(name: "BubbleModel"),
         .executableTarget(
             name: "OrcaAlerts",
-            dependencies: ["BubbleModel"],
-            resources: [.process("Glass.metal")]
+            dependencies: ["BubbleModel"]
         ),
         .testTarget(
             name: "BubbleModelTests",

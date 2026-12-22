@@ -21,7 +21,7 @@ An Agent whose turn has ended is Seen once the user views it in Orca. A Seen Age
 _Avoid_: Read, acknowledged, dismissed
 
 **Bubble**:
-The on-screen indicator for one Waiting Agent, showing the Character, the Worktree name and a snippet of the Agent's last message.
+The on-screen indicator for one Waiting Agent, showing the Character, the Worktree name (the repo name for a repo's main Worktree) and a snippet of the Agent's last message, or its conversation name when there is none.
 _Avoid_: Alert, notification, badge
 
 **Character**:

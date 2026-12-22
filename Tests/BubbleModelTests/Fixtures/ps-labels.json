@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "result": {
+    "worktrees": [
+      {
+        "worktreeId": "r1::/work/notes-app",
+        "repo": "notes-app",
+        "displayName": "main",
+        "isMainWorktree": true,
+        "isActive": false,
+        "agents": [
+          {
+            "paneKey": "tab-a:leaf-1",
+            "state": "waiting",
+            "stateStartedAt": 1000,
+            "address": "term_1",
+            "conversationName": "Set up the linter",
+            "lastAssistantMessage": null
+          }
+        ]
+      },
+      {
+        "worktreeId": "r1::/work/login-form",
+        "repo": "notes-app",
+        "displayName": "login-form",
+        "isMainWorktree": false,
+        "isActive": false,
+        "agents": [
+          {
+            "paneKey": "tab-b:leaf-2",
+            "state": "waiting",
+            "stateStartedAt": 1000,
+            "address": "term_2",
+            "conversationName": "Build the form",
+            "lastAssistantMessage": "The form is ready."
+          }
+        ]
+      }
+    ]
+  }
+}
