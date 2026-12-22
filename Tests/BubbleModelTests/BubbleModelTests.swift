@@ -254,3 +254,10 @@ private func fixture(
 
     #expect(bubbles.map(\.id) == ["tab-a:leaf-question"])
 }
+
+@Test func onlyOpenAgentsInUnreadWorktreesGetBubblesForTurnsFinishedBeforeLaunch() throws {
+    var model = BubbleModel()
+    let bubbles = model.update(with: try fixture("ps-unread-at-launch"))
+
+    #expect(bubbles.map(\.id) == ["tab-a:leaf-unread"])
+}

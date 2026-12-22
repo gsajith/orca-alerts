@@ -56,7 +56,9 @@ public struct BubbleModel: Sendable {
                 let isViewed = Self.isViewed(
                     agent, in: worktree, activePaneKeys: activePaneKeys, isOrcaFrontmost: isOrcaFrontmost
                 )
-                if isLaunchSnapshot || isViewed {
+                // A closed Agent has no address, and its last turn is old news even in an unread Worktree.
+                let wasUnreadAtLaunch = worktree.unread == true && agent.address != nil
+                if isViewed || (isLaunchSnapshot && !wasUnreadAtLaunch) {
                     seenTurns.insert(FinishedTurn(agent))
                 }
             }

@@ -9,6 +9,8 @@ public enum OrcaSnapshot: Equatable, Sendable {
         public let worktreeId: String
         public let displayName: String
         public let isActive: Bool
+        /// Covers the whole Worktree: Orca doesn't say which of its Agents the user hasn't viewed.
+        public let unread: Bool?
         public let agents: [Agent]
     }
 
